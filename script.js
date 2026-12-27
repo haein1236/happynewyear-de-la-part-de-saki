@@ -82,14 +82,12 @@ const CELEBRATION_IMAGES = [
 const TIMING = {
   dotFade: 950,             // fondu de la séquence dot-matrix
   holdAfterSequence: 4500,  // pause sur MON AMOUR -> enveloppe vers ~12 s
-  envelopeAutoOpen: 1500,   // ouverture automatique 1,5 s après l'arrivée
-  reopenAutoOpen: 2600,     // délai avant réouverture après « Refermer »
   envelopeOpenAnim: 1150,   // durée du basculement du rabat
-  handoff: 550,             // transition enveloppe -> carte (~15 s)
+  handoff: 550,             // transition enveloppe -> carte
   closeDelay: 450,          // transition carte -> enveloppe refermée
-  charDelay: 7,             // vitesse de frappe (message long => frappe rapide)
-  newlinePause: 120,        // petite pause à chaque retour à la ligne
-  punctuationPause: 55,     // petite pause après , . ! ? ♥
+  charDelay: 14,            // vitesse de frappe (lisible sur téléphone, ~33 s)
+  newlinePause: 130,        // petite pause à chaque retour à la ligne
+  punctuationPause: 60,     // petite pause après , . ! ? ♥
   confettiDuration: 3800    // durée des confettis
 };
 
@@ -588,12 +586,11 @@ const t0 = performance.now();                                      // origine du
 // États possibles de la machine à états
 let state = 'SEQUENCE'; // 'SEQUENCE' | 'ENVELOPE' | 'OPENING' | 'CARD' | 'CLOSING'
 let cycle = 0;          // nombre de fois où l'enveloppe a été refermée
-let autoOpenTimer = null;
 let openAnimTimer = null;
 let closeAnimTimer = null;
 let lastFrame = t0;
 
-/** Affiche l'enveloppe fermée et programme son ouverture automatique */
+/** Affiche l'enveloppe fermée et ATTEND le clic (aucune ouverture automatique). */
 function showEnvelope() {
   state = 'ENVELOPE';
   envelopeStage.classList.remove('leaving');
@@ -604,15 +601,11 @@ function showEnvelope() {
   // La séquence dot-matrix s'efface en douceur, mais la pluie reste
   dotCanvas.classList.add('faded');
   setTimeout(() => { dots.active = false; }, TIMING.dotFade + 100);
-
-  const delay = cycle === 0 ? TIMING.envelopeAutoOpen : TIMING.reopenAutoOpen;
-  autoOpenTimer = setTimeout(openEnvelope, delay);
 }
 
-/** Ouvre le rabat puis laisse place à la carte finale */
+/** Ouvre le rabat puis laisse place à la carte finale (uniquement sur action). */
 function openEnvelope() {
   if (state !== 'ENVELOPE') return;
-  clearTimeout(autoOpenTimer);
   state = 'OPENING';
   envelope.classList.add('open');           // CSS : rabat rotateX(180deg) + carte qui monte
   envelope.removeAttribute('tabindex');     // plus besoin du clavier sur l'enveloppe
@@ -634,7 +627,7 @@ function showFinalCard() {
   launchConfetti();
 }
 
-/** Referme l'enveloppe : rappelle la carte, abaisse le rabat, puis réaffiche */
+/** Referme l'enveloppe : rappelle la carte, abaisse le rabat, puis reste FERMÉE */
 function closeEnvelope() {
   if (state !== 'CARD') return;
   state = 'CLOSING';

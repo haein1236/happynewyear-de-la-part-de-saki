@@ -31,7 +31,9 @@ Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et *
 - Texte, signature, vitesse : constantes `LOVE_MESSAGE`, `SIGNATURE`, `TIMING` en haut de `script.js`.
 - Séquence d'ouverture : `TEXT_SEQUENCE`.
 - Photos : remplacer `image/fete-1.jpg` et `image/fete-2.jpg` (ou modifier `CELEBRATION_IMAGES` et `src="image/fete-2.jpg"` dans `index.html`).
-- Le bouton « Refermer l'enveloppe » permet de rejouer l'ouverture autant de fois que voulu.
+- **Ouverture uniquement au clic** : l'enveloppe arrive fermée après la séquence et ne s'ouvre jamais toute seule ; le bouton « Refermer l'enveloppe » la referme et elle **reste fermée** jusqu'au prochain clic.
+- Sur téléphone, la photo de fête (carte arrière) est visible au-dessus de la carte avant ; le titre « Happy New Year — de la part de Saki » est centré et le bouton est placé sous la carte pour ne jamais masquer le texte.
+- La machine à écrire est ralentie (`TIMING.charDelay = 14` ms + pauses) pour rester lisible.
 
 ## 🚀 Mettre à jour le site
 
