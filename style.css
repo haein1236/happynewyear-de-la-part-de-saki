@@ -192,6 +192,13 @@ canvas {
   line-height: 1.05;
   white-space: nowrap;
 }
+.env-letter-from {
+  margin-top: 3px;
+  font-family: var(--script);
+  font-size: clamp(11px, 2.6vw, 14px);
+  color: #7a5a68;
+  white-space: nowrap;
+}
 .env-letter-heart { margin-top: 4px; color: var(--red); font-size: 13px; }
 /* Quand l'enveloppe est ouverte, la carte blanche monte davantage */
 .envelope.open .env-letter { transform: translateY(-88px); }
@@ -442,6 +449,19 @@ canvas {
 }
 .card-stage.visible .title-hand { opacity: 1; transform: none; }
 
+/* Sous-titre manuscrit « de la part de Saki » */
+.title-from {
+  flex: none;
+  margin: 6px 0 -4px;
+  font-family: var(--script);
+  font-size: clamp(16px, 2vw, 22px);
+  color: #b83270;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s ease 0.6s, transform 0.9s ease 0.6s;
+}
+.card-stage.visible .title-from { opacity: 1; transform: none; }
+
 /* Petit trait rose/rouge sous le titre */
 .title-rule {
   flex: none;
@@ -578,6 +598,7 @@ canvas {
   .polaroid { top: 8px; right: 10px; width: clamp(52px, 14vw, 68px); padding: 4px 4px 9px; }
   .card-content { padding: 6px 22px 20px; flex: 1; }
   .title-hand { font-size: clamp(36px, 10vw, 52px); text-align: center; }
+  .title-from { text-align: center; margin: 6px 0 -2px; }
   .title-rule { margin: 8px auto 12px; }
   #typeText { font-size: 14px; line-height: 1.68; }
   .close-envelope-btn { font-size: 16px; padding: 9px 18px; }

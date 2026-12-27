@@ -55,7 +55,7 @@ N'oublions jamais que chaque nouvelle année est une nouvelle chance de grandir,
 **BONNE ANNÉE À TOUS !** 🎊✨`;
 
 /** Signature discrète en bas à droite de la carte */
-const SIGNATURE = 'Avec tout mon cœur ♥ 2027';
+const SIGNATURE = 'De la part de Saki ♥ 2027';
 
 /**
  * Caractères de la pluie Matrix en arrière-plan.

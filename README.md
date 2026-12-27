@@ -1,6 +1,6 @@
-# 💌 Bonne et Heureuse Année 2027 — carte animée
+# 💌 Happy New Year 2027 — de la part de Saki
 
-**Lien permanent :** https://haein1236.github.io/carte-2027/
+**Lien permanent :** https://haein1236.github.io/happynewyear-de-la-part-de-saki/
 
 Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et **sans ordinateur allumé** (GitHub Pages).
 
