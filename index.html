@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Encodage UTF-8 : indispensable pour les accents et les emojis 🎉❤️ -->
+  <meta charset="UTF-8" />
+  <!-- La meta viewport permet l'adaptation correcte sur les téléphones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <!-- Icône intégrée (aucun fichier externe, évite le 404 du favicon) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E" />
+  <title>Bonne et Heureuse Année 2027 ✨</title>
+
+  <!-- Feuille de style séparée (facile à lire et à modifier) -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       COUCHE 1 : pluie Matrix permanente (2027 + cœurs)
+       Elle reste visible derrière tous les autres éléments.
+       ===================================================================== -->
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       COUCHE 2 : séquence dot-matrix (3, 2, 1, HAPPY, 2027, MON AMOUR)
+       ===================================================================== -->
+  <canvas id="dotCanvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       COUCHE 3 : confettis de célébration (créés par le JS à l'ouverture)
+       ===================================================================== -->
+  <div id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       ÉTAPE A : ENVELOPPE (~12 s)
+       Le rabat triangulaire s'ouvre vers le haut en CSS (rotateX).
+       ===================================================================== -->
+  <section id="envelopeStage" class="stage envelope-stage" aria-hidden="true">
+    <div class="env-shell">
+
+      <!-- L'enveloppe entière est cliquable (et accessible au clavier) -->
+      <div id="envelope" class="envelope" role="button" tabindex="0"
+           aria-label="Ouvrir la carte de vœux">
+        <!-- Fond de l'enveloppe -->
+        <div class="env-back"></div>
+
+        <!-- Petite carte blanche qui dépasse, avec le texte cursif -->
+        <div class="env-letter">
+          <span class="env-letter-script">Happy new year</span>
+          <span class="env-letter-heart">♥</span>
+        </div>
+
+        <!-- Poche avant découpée en V (clip-path) -->
+        <div class="env-front"></div>
+
+        <!-- Rabat triangulaire : pivoté vers le haut quand .open est ajouté -->
+        <div class="env-flap"></div>
+
+        <!-- Texte "Ouvrir" inscrit sur la poche -->
+        <div class="env-label">Ouvrir</div>
+      </div>
+
+      <!-- Indication discretement animée sous l'enveloppe -->
+      <p class="env-hint" id="envHint">cliquez pour ouvrir</p>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ÉTAPE B : CARTE FINALE DOUBLE (~15 s)
+       - Carte arrière inclinée :accueille votre image de fête (dossier image/)
+       - Carte avant #fffdfd : illustration SVG à gauche + texte à droite
+       ===================================================================== -->
+  <section id="cardStage" class="stage card-stage" aria-hidden="true">
+    <div class="cards">
+
+      <!-- CARTE ARRIÈRE : photo de la fête + habillage de secours si absente -->
+      <div class="card card-back" id="cardBack">
+        <div class="back-media">
+          <!-- Placez votre photo dans le dossier image/ (ex. image/fete.png) -->
+          <img id="partyImage" alt="Photo de célébration du Nouvel An" />
+          <!-- Affiché tant qu'aucune photo n'est trouvée -->
+          <div class="back-fallback" aria-hidden="true">
+            <span class="back-star">✦</span>
+            <span class="back-year">2027</span>
+            <span class="back-heart">♥</span>
+          </div>
+        </div>
+        <div class="back-caption">Bonne année ✨</div>
+      </div>
+
+      <!-- CARTE AVANT : contenu principal -->
+      <div class="card card-front">
+
+        <!-- COLONNE GAUCHE : ballon cœur rouge + cadeau blanc/rouge en SVG -->
+        <div class="card-art">
+          <svg viewBox="0 0 240 420" xmlns="http://www.w3.org/2000/svg"
+               role="img" aria-label="Ballon en forme de cœur rouge relié à un cadeau">
+            <defs>
+              <!-- Dégradé du ballon rouge -->
+              <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%"   stop-color="#ff3b67" />
+                <stop offset="55%"  stop-color="#e11d48" />
+                <stop offset="100%" stop-color="#b91c3c" />
+              </linearGradient>
+              <!-- Dégradé de la boîte cadeau blanche -->
+              <linearGradient id="giftGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#fff2f6" />
+              </linearGradient>
+            </defs>
+
+            <!-- Tout le dessin flotte doucement grâce à la classe .float-group -->
+            <g class="float-group">
+              <!-- Ombre au sol sous le cadeau -->
+              <ellipse class="gift-shadow" cx="120" cy="385" rx="52" ry="7" fill="#e11d48" />
+
+              <!-- Ballon + ficelle : léger balancement autour du point (120,150) -->
+              <g class="balloon-sway">
+                <!-- Petit nœud sous le cœur -->
+                <path d="M120 148 C120 165 118 180 120 193 C122 180 120 165 120 148 Z" fill="#b91c3c" />
+                <!-- Forme du cœur -->
+                <path d="M120 148
+                         C120 148 56 108 56 66
+                         C56 42 76 26 97 30
+                         C109 32 117 40 120 49
+                         C123 40 131 32 143 30
+                         C164 26 184 42 184 66
+                         C184 108 120 148 120 148 Z"
+                      fill="url(#heartGrad)" />
+                <!-- Reflet blanc brillant (coup d'éclaircissement) -->
+                <path d="M78 62 C78 48 88 40 100 40" fill="none"
+                      stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+                <ellipse cx="74" cy="76" rx="3.2" ry="5.5" fill="#ffffff"
+                         opacity="0.55" transform="rotate(-18 74 76)" />
+                <!-- Ficelle qui descend jusqu'au cadeau -->
+                <path d="M120 193 C112 232 134 260 120 296 C110 322 124 338 120 352"
+                      fill="none" stroke="#e11d48" stroke-width="1.6"
+                      stroke-linecap="round" opacity="0.75" />
+              </g>
+
+              <!-- Cadeau blanc avec ruban rouge et nœud -->
+              <g>
+                <!-- Deux boucles du nœud -->
+                <path d="M120 342 C104 322 82 326 86 341 C89 352 108 349 120 344 Z" fill="#e11d48" />
+                <path d="M120 342 C136 322 158 326 154 341 C151 352 132 349 120 344 Z" fill="#e11d48" />
+                <!-- Rubans retombants -->
+                <path d="M120 344 C112 355 108 360 114 363 C118 365 120 355 120 344 Z" fill="#b91c3c" />
+                <path d="M120 344 C128 355 132 360 126 363 C122 365 120 355 120 344 Z" fill="#b91c3c" />
+                <circle cx="120" cy="343" r="4.5" fill="#ff3b67" />
+                <!-- Boîte + croix de ruban -->
+                <rect x="72" y="344" width="96" height="40" rx="6"
+                      fill="url(#giftGrad)" stroke="#e11d48" stroke-width="1.6" />
+                <rect x="114" y="344" width="12" height="40" fill="#e11d48" />
+                <rect x="72" y="357" width="96" height="9" fill="#e11d48" opacity="0.92" />
+                <circle cx="120" cy="361.5" r="4" fill="#ff6b8f" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- DEUXIÈME IMAGE : mini-polaroid de la fête posé dans le coin -->
+          <figure class="polaroid" aria-label="Deuxième photo de la fête">
+            <img id="polaroidImage" src="image/fete-2.jpg" alt="Souvenir de la fête du Nouvel An" />
+          </figure>
+        </div>
+
+        <!-- COLONNE DROITE : titre + message machine à écrire + signature -->
+        <div class="card-content">
+          <h1 class="title-hand">Happy New Year</h1>
+          <div class="title-rule"></div>
+
+          <!-- Conteneur à défilement automatique INVISIBLE (pas de barre) -->
+          <div class="type-scroll" id="typeScroll">
+            <p id="typeText"></p>
+          </div>
+
+          <!-- Signature discrète en bas à droite, révélée à la fin -->
+          <div class="signature" id="signature"></div>
+        </div>
+
+      </div><!-- /.card-front -->
+    </div><!-- /.cards -->
+
+    <!-- Bouton pour REFERMER l'enveloppe après la lecture de la carte -->
+    <button id="closeEnvelopeBtn" class="close-envelope-btn" type="button">
+      ✉ Refermer l'enveloppe
+    </button>
+  </section>
+
+  <!-- Script séparé, commenté ligne par ligne pour faciliter la compréhension -->
+  <script src="script.js"></script>
+</body>
+</html>

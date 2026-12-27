@@ -1,0 +1,4 @@
+# Fichiers techniques / outils locaux (ne pas publier)
+.dist/
+.github/
+server.py
