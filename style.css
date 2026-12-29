@@ -681,18 +681,6 @@ canvas {
 }
 #nameSubmitBtn:hover { filter: brightness(1.07); transform: translateY(-2px); }
 #nameSubmitBtn:active { transform: translateY(0); }
-.name-skip {
-  display: block;
-  margin: 14px auto 0;
-  padding: 4px 8px;
-  border: none;
-  background: none;
-  color: #9c7a8a;
-  font-size: 13px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.name-skip:hover { color: var(--red); }
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;

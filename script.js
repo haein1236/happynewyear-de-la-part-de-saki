@@ -608,12 +608,11 @@ let lastFrame = t0;
    - Soit demandé à l'écran -> après validation, on va DIRECTEMENT à
      l'enveloppe portant son prénom, puis à la lettre qui le mentionne.
    ------------------------------------------------------------------------- */
-let personName = '';          // prénom validé (vide si « Passer sans prénom »)
+let personName = '';          // prénom validé du visiteur (obligatoire à l'écran)
 let visitNotified = false;    // true dès que la notification de visite est partie
 const nameModal = document.getElementById('nameModal');
 const nameForm = document.getElementById('nameForm');
 const nameInput = document.getElementById('nameInput');
-const nameSkipBtn = document.getElementById('nameSkipBtn');
 const personLine = document.getElementById('personLine');
 const envLetterName = document.getElementById('envLetterName');
 
@@ -670,9 +669,17 @@ function startExperience(rawName) {
 
 nameForm.addEventListener('submit', e => {
   e.preventDefault();
-  startExperience(nameInput.value);
+  const clean = cleanFirstName(nameInput.value);
+  // Le prénom est obligatoire : on refuse un champ vide ou rempli d'espaces
+  if (!clean) {
+    nameInput.setCustomValidity('Entre ton prénom pour découvrir ta carte 💕');
+    nameInput.reportValidity();
+    return;
+  }
+  nameInput.setCustomValidity('');
+  startExperience(clean);
 });
-nameSkipBtn.addEventListener('click', () => startExperience(''));
+nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
 nameModal.inert = true; // au départ masquée pour le clavier
 
 // Lecture éventuelle d'un prénom déjà présent dans le lien partagé

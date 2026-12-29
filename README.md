@@ -23,7 +23,7 @@ Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et *
 1. Installer l'application gratuite **ntfy** (Android : Play Store / F-Droid, iOS : App Store).
 2. **Android :** scanner `qr-notifications.png` (lien `ntfy://...`), ou dans l'appli : *Settings → Server → ajouter `https://ntfy.private.coffee`*, puis s'abonner au sujet `carte-2027-wsgjs3ozjhh1`.
 3. **iOS :** dans l'appli, *Settings → Servers → +* puis saisir `https://ntfy.private.coffee`, revenir à l'accueil, `+` → topic `carte-2027-wsgjs3ozjhh1`.
-4. À chaque visite, la page envoie **une seule** notification (son + vibration) : **avec le prénom** de la personne si elle l'a indiqué (`Visite de Awa 💌`), ou « Quelqu'un (sans prénom) » si elle passe ou quitte sans répondre.
+4. À chaque visite, la page envoie **une seule** notification (son + vibration) **avec le prénom** de la personne (`Visite de Awa 💌`). Le prénom est obligatoire à l'écran : impossible de continuer sans en saisir un.
 
 ## 👤 Prénom du destinataire & aperçu du lien
 
