@@ -13,6 +13,7 @@ Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et *
 | `script.js` | Pluie `2027♥`, séquence dot-matrix, machine à écrire, notifications (commenté) |
 | `image/fete-1.jpg` | Grande photo sur la carte arrière |
 | `image/fete-2.jpg` | Mini-polaroid sur la carte avant |
+| `og-preview.png` | Belle image (1200×630) affichée dans l'aperçu du lien partagé (WhatsApp, Messenger…) |
 | `qr-code-public.png` | QR code du lien permanent |
 | `qr-notifications.png` | QR code d'abonnement aux notifications (Android / ntfy) |
 | `qr-notifications-ios.png` | Lien d'abonnement (iOS / navigateur) |
@@ -22,7 +23,19 @@ Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et *
 1. Installer l'application gratuite **ntfy** (Android : Play Store / F-Droid, iOS : App Store).
 2. **Android :** scanner `qr-notifications.png` (lien `ntfy://...`), ou dans l'appli : *Settings → Server → ajouter `https://ntfy.private.coffee`*, puis s'abonner au sujet `carte-2027-wsgjs3ozjhh1`.
 3. **iOS :** dans l'appli, *Settings → Servers → +* puis saisir `https://ntfy.private.coffee`, revenir à l'accueil, `+` → topic `carte-2027-wsgjs3ozjhh1`.
-4. À chaque ouverture du lien, la page envoie directement une notification (titre, date, heure, son et vibration). Aucun serveur personnel n'est requis.
+4. À chaque visite, la page envoie **une seule** notification (son + vibration) : **avec le prénom** de la personne si elle l'a indiqué (`Visite de Awa 💌`), ou « Quelqu'un (sans prénom) » si elle passe ou quitte sans répondre.
+
+## 👤 Prénom du destinataire & aperçu du lien
+
+- **Lien simple** (`https://haein1236.github.io/happynewyear-de-la-part-de-saki/`) : une fenêtre demande le prénom dès l'arrivée. Dès qu'il est validé, on va **directement à l'enveloppe** (pas d'attente du compte à rebours) :
+  - le prénom apparaît sur le haut de l'enveloppe (`Pour Awa`) et sous l'enveloppe (`Awa, cliquez pour ouvrir`) ;
+  - il est écrit en rouge au centre de la carte (`✨ Pour Awa ✨`) et en haut de la lettre tapée (`✨ Pour toi, Awa ✨`) ;
+  - la notification ntfy indique qui a ouvert la carte.
+- **Lien déjà ciblé** (pour envoyer directement à quelqu'un sans qu'il tape son nom) :
+  `https://haein1236.github.io/happynewyear-de-la-part-de-saki/?prenom=Awa` (remplacez `Awa`).
+  La fenêtre de prénom est sautée et l'enveloppe affiche directement `Pour Awa`.
+- **Aperçu joli au partage** : les balises Open Graph (`og:title`, `og:description`, `og:image`) pointent vers `og-preview.png` en URL absolue.
+  > Astuce WhatsApp : WhatsApp garde en cache l'aperçu d'une URL. Si un ancien aperçu réapparaît, partagez le lien avec `?prenom=...` ou `?v=2` à la fin : l'aperçu sera régénéré.
 
 > Pour plus de confidentialité, changez `NOTIFICATION_TOPIC` en haut de `script.js`, puis régénérez les QR codes de notification.
 

@@ -38,6 +38,7 @@
 
 /* Remise à zéro des marges et des boîtes */
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* allowing hidden to win over display rules */
 
 html, body {
   width: 100%;
@@ -174,14 +175,14 @@ canvas {
   left: 7%;
   width: 86%;
   height: 92%;
-  top: -26px;                      /* aperçu visible avant l'ouverture */
+  top: -58px;                      /* 58 px dépassent au-dessus du rabat : prénom toujours visible */
   border-radius: 8px 8px 3px 3px;
   background: linear-gradient(180deg, #ffffff, #fff9fc);
   box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10px 10px 0;
+  padding: 8px 10px 0;
   transition: transform 1.15s cubic-bezier(.18,.72,.2,1);
 }
 .env-letter-script {
@@ -190,6 +191,18 @@ canvas {
   font-weight: 700;
   color: #b83270;
   line-height: 1.05;
+  white-space: nowrap;
+}
+/* Prénom du visiteur, écrit en rouge sur la petite carte blanche */
+.env-letter-name {
+  font-family: var(--script);
+  font-size: clamp(12px, 3vw, 16px);
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .env-letter-from {
@@ -474,6 +487,21 @@ canvas {
 }
 .card-stage.visible .title-from { opacity: 1; transform: none; }
 
+/* Ligne personnalisée « ✨ Pour Prénom ✨ », bien au centre et très lisible */
+.person-line {
+  flex: none;
+  text-align: center;
+  margin: 4px 0 -2px;
+  font-family: var(--script);
+  font-size: clamp(17px, 2.3vw, 24px);
+  font-weight: 700;
+  color: var(--red);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s ease 0.65s, transform 0.9s ease 0.65s;
+}
+.card-stage.visible .person-line { opacity: 1; transform: none; }
+
 /* Petit trait rose/rouge sous le titre */
 .title-rule {
   flex: none;
@@ -572,6 +600,110 @@ canvas {
 .close-envelope-btn:focus-visible { outline: 2px solid var(--pink-soft); outline-offset: 3px; }
 
 /* -------------------------------------------------------------------------
+   6b. FENÊTRE « DIS-MOI TON PRÉNOM » (au chargement du lien)
+   ------------------------------------------------------------------------- */
+.name-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;                     /* au-dessus de tout, y compris la pluie */
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+.name-modal.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.name-card {
+  width: min(400px, 92vw);
+  padding: 30px 26px 22px;
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(160deg, #fffdfd 0%, #fff0f7 100%);
+  border: 2px solid rgba(255, 102, 178, 0.55);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 0 45px rgba(255, 77, 166, 0.28);
+  transform: translateY(16px) scale(0.96);
+  transition: transform 0.55s cubic-bezier(.2,.8,.2,1);
+}
+.name-modal.visible .name-card { transform: none; }
+.name-emoji { font-size: 44px; line-height: 1; margin-bottom: 10px; }
+.name-card h2 {
+  font-family: var(--hand);
+  font-size: clamp(28px, 7vw, 38px);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.name-subtitle {
+  margin: 10px 0 20px;
+  font-size: 14px;
+  color: #7a5a68;
+  line-height: 1.45;
+}
+#nameForm { display: flex; flex-direction: column; gap: 12px; }
+#nameInput {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid #ff99cc;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--text-font);
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+#nameInput::placeholder { color: #c69bad; }
+#nameInput:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 4px rgba(255, 77, 166, 0.18);
+}
+#nameSubmitBtn {
+  padding: 13px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--red), var(--pink));
+  color: #ffffff;
+  font-family: var(--script);
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+#nameSubmitBtn:hover { filter: brightness(1.07); transform: translateY(-2px); }
+#nameSubmitBtn:active { transform: translateY(0); }
+.name-skip {
+  display: block;
+  margin: 14px auto 0;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: #9c7a8a;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.name-skip:hover { color: var(--red); }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------------------------
    7. RESPONSIVE : TABLETTES ET TÉLÉPHONES
    Les deux cartes s'empilent et l'illustration passe au-dessus du texte.
    ------------------------------------------------------------------------- */
@@ -621,6 +753,7 @@ canvas {
   .card-content { padding: 8px 18px 12px; flex: 1; min-height: 0; }
   .title-hand { font-size: clamp(32px, 9vw, 46px); text-align: center; }
   .title-from { font-size: clamp(16px, 4.4vw, 21px); text-align: center; margin: 4px 0 -2px; }
+  .person-line { font-size: clamp(17px, 4.8vw, 22px); margin: 3px 0 -2px; }
   .title-rule { margin: 8px auto 10px; }
   .type-scroll { max-height: none; } /* occupe toute la place restante */
   #typeText { font-size: 14px; line-height: 1.68; }

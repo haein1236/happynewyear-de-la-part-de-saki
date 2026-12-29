@@ -10,10 +10,52 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E" />
   <title>Happy New Year 2027 — de la part de Saki ✨</title>
 
+  <!-- =====================================================================
+       APERÇU DU LIEN LORS DU PARTAGE (WhatsApp, Messenger, Telegram, iMessage…)
+       Une belle carte 1200×630 s'affiche avec le message d'invitation.
+       Les URL absolues pointent vers le lien permanent GitHub Pages.
+       ===================================================================== -->
+  <meta name="description" content="Une carte de vœux animée rien que pour toi ✨ Ouvre l'enveloppe et découvre ton message de la part de Saki ♥" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Happy New Year 2027" />
+  <meta property="og:url" content="https://haein1236.github.io/happynewyear-de-la-part-de-saki/" />
+  <meta property="og:title" content="💌 Happy New Year 2027 — de la part de Saki" />
+  <meta property="og:description" content="Une surprise animée t'attend ✨ Dis-nous ton prénom, ouvre l'enveloppe et lis ton message rien que pour toi ♥" />
+  <meta property="og:image" content="https://haein1236.github.io/happynewyear-de-la-part-de-saki/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Carte de vœux Happy New Year 2027 de la part de Saki" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="💌 Happy New Year 2027 — de la part de Saki" />
+  <meta name="twitter:description" content="Une surprise animée t'attend ✨ Ouvre l'enveloppe et découvre ton message ♥" />
+  <meta name="twitter:image" content="https://haein1236.github.io/happynewyear-de-la-part-de-saki/og-preview.png" />
+
   <!-- Feuille de style séparée (facile à lire et à modifier) -->
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
+  <!-- =====================================================================
+       ÉTAPE 0 : DEMANDE DU PRÉNOM
+       Affichée dès l'ouverture du lien (sauf si ?prenom=... est déjà dans l'URL).
+       Le prénom est ensuite écrit sur l'enveloppe et dans le message.
+       ===================================================================== -->
+  <div id="nameModal" class="name-modal" role="dialog" aria-modal="true"
+       aria-labelledby="nameModalTitle" aria-hidden="true">
+    <div class="name-card">
+      <div class="name-emoji" aria-hidden="true">💌</div>
+      <h2 id="nameModalTitle">Une carte rien que pour toi</h2>
+      <p class="name-subtitle">Dis-moi ton prénom avant d'ouvrir l'enveloppe ✨</p>
+      <form id="nameForm" autocomplete="off">
+        <label class="sr-only" for="nameInput">Ton prénom</label>
+        <input id="nameInput" name="prenom" type="text" maxlength="24"
+               placeholder="Ton prénom…" autocomplete="given-name" required />
+        <button id="nameSubmitBtn" type="submit">Voir ma carte ♥</button>
+      </form>
+      <button id="nameSkipBtn" class="name-skip" type="button">Passer sans prénom</button>
+    </div>
+  </div>
 
   <!-- =====================================================================
        COUCHE 1 : pluie Matrix permanente (2027 + cœurs)
@@ -47,6 +89,8 @@
         <!-- Petite carte blanche qui dépasse, avec le texte cursif -->
         <div class="env-letter">
           <span class="env-letter-script">Happy new year</span>
+          <!-- Rempli avec le prénom saisi par le visiteur -->
+          <span class="env-letter-name" id="envLetterName"></span>
           <span class="env-letter-from">de la part de Saki</span>
           <span class="env-letter-heart">♥</span>
         </div>
@@ -168,6 +212,8 @@
         <div class="card-content">
           <h1 class="title-hand">Happy New Year</h1>
           <p class="title-from">de la part de Saki ♥</p>
+          <!-- Ligne « ✨ Pour Prénom ✨ » affichée si le visiteur a donné son prénom -->
+          <p class="person-line" id="personLine" hidden></p>
           <div class="title-rule"></div>
 
           <!-- Conteneur à défilement automatique INVISIBLE (pas de barre) -->

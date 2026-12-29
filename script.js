@@ -508,7 +508,18 @@ function parseFormattedMessage(raw) {
   }
   return tokens;
 }
-const MESSAGE_TOKENS = parseFormattedMessage(LOVE_MESSAGE);
+// Liste des caractères à taper (reconstruite avec le prénom du visiteur)
+let MESSAGE_TOKENS = parseFormattedMessage(LOVE_MESSAGE);
+
+/**
+ * Construit le message complet : si un prénom est connu, on ajoute une ligne
+ * d'accroche en haut de la lettre « ✨ Pour toi, Prénom ✨ ».
+ */
+function buildMessageTokens(name) {
+  const clean = String(name || '').trim();
+  const intro = clean ? `✨ Pour toi, **${clean}** ✨\n\n` : '';
+  return parseFormattedMessage(intro + LOVE_MESSAGE);
+}
 
 function resetTypewriter() {
   clearTimeout(typeTimer);
@@ -584,11 +595,99 @@ const envStart = seqTotal + TIMING.holdAfterSequence;              // ~12 s
 const t0 = performance.now();                                      // origine du chrono
 
 // États possibles de la machine à états
-let state = 'SEQUENCE'; // 'SEQUENCE' | 'ENVELOPE' | 'OPENING' | 'CARD' | 'CLOSING'
+// 'NAME' (saisie du prénom) | 'SEQUENCE' | 'ENVELOPE' | 'OPENING' | 'CARD' | 'CLOSING'
+let state = 'SEQUENCE';
 let cycle = 0;          // nombre de fois où l'enveloppe a été refermée
 let openAnimTimer = null;
 let closeAnimTimer = null;
 let lastFrame = t0;
+
+/* -------------------------------------------------------------------------
+   PRÉNOM DU DESTINATAIRE
+   - Soit présent dans l'URL (?prenom=Awa) -> pas de fenêtre, carte directe.
+   - Soit demandé à l'écran -> après validation, on va DIRECTEMENT à
+     l'enveloppe portant son prénom, puis à la lettre qui le mentionne.
+   ------------------------------------------------------------------------- */
+let personName = '';          // prénom validé (vide si « Passer sans prénom »)
+let visitNotified = false;    // true dès que la notification de visite est partie
+const nameModal = document.getElementById('nameModal');
+const nameForm = document.getElementById('nameForm');
+const nameInput = document.getElementById('nameInput');
+const nameSkipBtn = document.getElementById('nameSkipBtn');
+const personLine = document.getElementById('personLine');
+const envLetterName = document.getElementById('envLetterName');
+
+/** Nettoie le prénom : espaces superflus retirés, 1re lettre en majuscule, max 24 car. */
+function cleanFirstName(raw) {
+  const value = String(raw || '').replace(/[*<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!value) return '';
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/** Applique le prénom partout : enveloppe, carte, lettre et titre de l'onglet. */
+function applyPersonName(name) {
+  personName = cleanFirstName(name);
+  MESSAGE_TOKENS = buildMessageTokens(personName);
+
+  if (personName) {
+    envLetterName.textContent = `Pour ${personName}`;
+    personLine.textContent = `✨ Pour ${personName} ✨`;
+    personLine.hidden = false;
+    document.title = `Pour ${personName} — Happy New Year 2027 de Saki ✨`;
+  } else {
+    envLetterName.textContent = '';
+    personLine.textContent = '';
+    personLine.hidden = true;
+    document.title = 'Happy New Year 2027 — de la part de Saki ✨';
+  }
+
+  // Met à jour l'URL sans recharger : un rafraîchissement garde le prénom
+  try {
+    const url = new URL(window.location.href);
+    if (personName) url.searchParams.set('prenom', personName);
+    else url.searchParams.delete('prenom');
+    history.replaceState(null, '', url.toString());
+  } catch (_) {}
+
+  // Envoie la notification push en indiquant QUI a ouvert la carte
+  notifyVisit(personName);
+}
+
+/** Ferme la fenêtre de prénom et lance l'expérience (enveloppe tout de suite). */
+function startExperience(rawName) {
+  applyPersonName(rawName);
+  nameModal.classList.remove('visible');
+  nameModal.setAttribute('aria-hidden', 'true');
+  nameModal.inert = true; // empêche le focus clavier sur la fenêtre cachée
+
+  // « et ça va directement sur la lettre » : on passe directement à l'enveloppe
+  // (pas d'attente du compte à rebours). Elle ne s'ouvre toujours qu'au clic.
+  state = 'ENVELOPE';
+  dotCanvas.classList.add('faded');
+  setTimeout(() => { dots.active = false; }, TIMING.dotFade + 100);
+  showEnvelope();
+}
+
+nameForm.addEventListener('submit', e => {
+  e.preventDefault();
+  startExperience(nameInput.value);
+});
+nameSkipBtn.addEventListener('click', () => startExperience(''));
+nameModal.inert = true; // au départ masquée pour le clavier
+
+// Lecture éventuelle d'un prénom déjà présent dans le lien partagé
+const prenomFromUrl = cleanFirstName(new URLSearchParams(window.location.search).get('prenom'));
+if (prenomFromUrl) {
+  startExperience(prenomFromUrl);
+} else {
+  // Sinon on affiche la demande de prénom par-dessus la pluie 2027♥
+  state = 'NAME';
+  dots.active = false;
+  nameModal.inert = false;
+  nameModal.classList.add('visible');
+  nameModal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => { try { nameInput.focus({ preventScroll: true }); } catch (_) {} }, 600);
+}
 
 /** Affiche l'enveloppe fermée et ATTEND le clic (aucune ouverture automatique). */
 function showEnvelope() {
@@ -596,7 +695,11 @@ function showEnvelope() {
   envelopeStage.classList.remove('leaving');
   envelopeStage.classList.add('visible');
   envelopeStage.setAttribute('aria-hidden', 'false');
-  envHint.textContent = cycle === 0 ? 'cliquez pour ouvrir' : 'cliquez pour rouvrir';
+  if (personName) {
+    envHint.textContent = `${personName}, cliquez pour ${cycle === 0 ? 'ouvrir' : 'rouvrir'}`;
+  } else {
+    envHint.textContent = cycle === 0 ? 'cliquez pour ouvrir' : 'cliquez pour rouvrir';
+  }
 
   // La séquence dot-matrix s'efface en douceur, mais la pluie reste
   dotCanvas.classList.add('faded');
@@ -657,17 +760,26 @@ envelope.addEventListener('keydown', e => {
 closeEnvelopeBtn.addEventListener('click', closeEnvelope);
 
 /**
- * Envoie une notification push à chaque accès à la carte.
- * Requête « simple » (Content-Type text/plain + paramètres dans l'URL) :
- * pas de pré-requête CORS, acceptée par le serveur ntfy.
+ * Envoie une notification push à chaque accès à la carte (UNE seule fois par
+ * ouverture de page, avec le prénom de la personne si elle l'a donné).
+ * Requête « simple » (Content-Type text/plain) : pas de pré-requête CORS.
  */
-function notifyVisit() {
+function notifyVisit(name = '') {
+  if (visitNotified) return; // évite de spammer votre téléphone
   if (!NOTIFICATION_SERVER || !NOTIFICATION_TOPIC) return;
+  visitNotified = true;
+
   const date = new Date().toLocaleString('fr-FR', {
     dateStyle: 'short', timeStyle: 'short'
   });
+  const who = cleanFirstName(name);
+  const title = who ? `Visite de ${who} 💌` : 'Nouvelle visite - Carte 2027';
+  const message = who
+    ? `🎉 ${who} vient d'ouvrir votre carte de vœux 2027 ! (${date})`
+    : `🎉 Quelqu'un (sans prénom) vient d'ouvrir votre carte de vœux 2027 ! (${date})`;
+
   const url = `${NOTIFICATION_SERVER}/${encodeURIComponent(NOTIFICATION_TOPIC)}`
-    + '?title=Nouvelle%20visite%20-%20Carte%202027'
+    + `?title=${encodeURIComponent(title)}`
     + '&tags=tada,heart'
     + '&priority=4'; // son + vibration sur le téléphone
   try {
@@ -676,11 +788,13 @@ function notifyVisit() {
       mode: 'cors',
       keepalive: true, // la notification part même si le visiteur ferme vite
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: `🎉 Quelqu'un vient d'ouvrir votre carte de vœux 2027 ! (${date})`
+      body: message
     }).catch(() => {}); // une erreur réseau ne doit jamais casser l'animation
   } catch (_) {}
 }
-notifyVisit(); // appelé une fois au chargement de la page
+
+// Si le visiteur quitte la page sans répondre à la question, on notifie quand même
+window.addEventListener('pagehide', () => notifyVisit(personName));
 
 /* Boucle d'animation principale : tourne en permanence pour la pluie Matrix */
 function loop(now) {
