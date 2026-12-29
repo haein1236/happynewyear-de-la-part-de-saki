@@ -27,13 +27,16 @@ Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et *
 
 ## 👤 Prénom du destinataire & aperçu du lien
 
-- **Lien simple** (`https://haein1236.github.io/happynewyear-de-la-part-de-saki/`) : une fenêtre demande le prénom dès l'arrivée. Dès qu'il est validé, on va **directement à l'enveloppe** (pas d'attente du compte à rebours) :
-  - le prénom apparaît sur le haut de l'enveloppe (`Pour Awa`) et sous l'enveloppe (`Awa, cliquez pour ouvrir`) ;
-  - il est écrit en rouge au centre de la carte (`✨ Pour Awa ✨`) et en haut de la lettre tapée (`✨ Pour toi, Awa ✨`) ;
-  - la notification ntfy indique qui a ouvert la carte.
-- **Lien déjà ciblé** (pour envoyer directement à quelqu'un sans qu'il tape son nom) :
-  `https://haein1236.github.io/happynewyear-de-la-part-de-saki/?prenom=Awa` (remplacez `Awa`).
-  La fenêtre de prénom est sautée et l'enveloppe affiche directement `Pour Awa`.
+- **Lien simple** (`https://haein1236.github.io/happynewyear-de-la-part-de-saki/`) : une fenêtre pose 2 questions propres et numérotées :
+  1. **Ton prénom** (obligatoire) ;
+  2. Juste en dessous : **Tu es informaticien(ne) ? 💻** avec deux boutons :
+     - **Non** → la **lettre d'origine** (`LOVE_MESSAGE`) ;
+     - **Oui 💻** → la **lettre spéciale informatique** (`IT_MESSAGE`).
+  - Dans les deux cas on va **directement à l'enveloppe** (`Pour Awa`), le prénom est écrit au centre de la carte et en haut de la lettre tapée, et la notification ntfy indique le prénom **et** la lettre choisie.
+- **Liens pré-ciblés** (remplacez `Awa`) :
+  - `...?prenom=Awa` → prénom déjà écrit dans le champ, la personne choisit juste **Oui** ou **Non** ;
+  - `...?prenom=Awa&info=non` → va **directement à l'enveloppe** avec la **lettre d'origine**, sans aucune question ;
+  - `...?prenom=Awa&info=oui` → va **directement à l'enveloppe** avec la **lettre informatique**, sans aucune question.
 - **Aperçu joli au partage** : les balises Open Graph (`og:title`, `og:description`, `og:image`) pointent vers `og-preview.png` en URL absolue.
   > Astuce WhatsApp : WhatsApp garde en cache l'aperçu d'une URL. Si un ancien aperçu réapparaît, partagez le lien avec `?prenom=...` ou `?v=2` à la fin : l'aperçu sera régénéré.
 
@@ -41,7 +44,7 @@ Carte de vœux animée, responsive sur téléphone, hébergée gratuitement et *
 
 ## ✏️ Personnaliser
 
-- Texte, signature, vitesse : constantes `LOVE_MESSAGE`, `SIGNATURE`, `TIMING` en haut de `script.js`.
+- Textes, signature, vitesse : constantes `LOVE_MESSAGE` (lettre d'origine), `IT_MESSAGE` (lettre informatique), `SIGNATURE`, `TIMING` en haut de `script.js`.
 - Séquence d'ouverture : `TEXT_SEQUENCE`.
 - Photos : remplacer `image/fete-1.jpg` et `image/fete-2.jpg` (ou modifier `CELEBRATION_IMAGES` et `src="image/fete-2.jpg"` dans `index.html`).
 - **Ouverture uniquement au clic** : l'enveloppe arrive fermée après la séquence et ne s'ouvre jamais toute seule ; le bouton « Refermer l'enveloppe » la referme et elle **reste fermée** jusqu'au prochain clic.

@@ -54,6 +54,55 @@ N'oublions jamais que chaque nouvelle année est une nouvelle chance de grandir,
 
 **BONNE ANNÉE À TOUS !** 🎊✨`;
 
+/**
+ * Message spécial « INFORMATIQUE » : envoyé uniquement si le visiteur répond
+ * « Oui 💻 » à la question « Tu es informaticien(ne) ? ».
+ * S'il répond « Non », c'est LOVE_MESSAGE (lettre d'origine) qui est utilisé.
+ */
+const IT_MESSAGE = `💻🎉 **BONNE ET HEUREUSE ANNÉE À TOI, CHER(E) INFORMATICIEN(NE) !** 🎉💻
+
+Une nouvelle année commence, et je te souhaite avant tout une excellente mise à jour de ta vie, sans bugs, sans virus, sans erreurs 404 et surtout sans crash inattendu ! 😂❤️
+
+Que cette année soit une nouvelle version de toi-même, encore plus performante, plus épanouie et surtout avec moins de bugs émotionnels. Que tous tes projets soient compilés avec succès, que tes rêves soient déployés en production et que chacune de tes ambitions trouve son chemin vers la réussite.
+
+Je te souhaite une connexion stable avec le bonheur, un abonnement illimité à la santé, un stockage infini de beaux souvenirs et une RAM suffisamment puissante pour supporter toutes les surprises que la vie te réserve. 😂
+
+Que tes efforts génèrent de beaux résultats, que tes lignes de code ne produisent que des solutions, que tes examens passent en mode SUCCESS et que tes enseignants oublient définitivement les questions pièges. Amen ! 🤲🏽😂
+
+Je te souhaite de trouver le bon algorithme pour résoudre les problèmes de ta vie, de ne jamais perdre le fil de tes ambitions et de toujours avoir une sauvegarde de ton courage lorsque les choses deviennent compliquées.
+
+Que Dieu soit ton meilleur administrateur système, qu'Il protège ton existence contre les virus de la tristesse, les attaques de la méchanceté et les erreurs de parcours. Qu'Il t'accorde les autorisations nécessaires pour accéder à toutes les portes de la réussite. ❤️
+
+Et surtout, je te souhaite :
+- Des projets sans bugs et des deadlines sans panique.
+- Des stages sans piston et des emplois avec de très bons salaires.
+- Des clients qui savent expliquer leurs besoins.
+- Des professeurs qui donnent des sujets conformes au cours.
+- Des ordinateurs qui ne chauffent pas au mauvais moment.
+- Des Wi-Fi qui ne disparaissent jamais pendant les téléchargements.
+- Des erreurs qui se corrigent au premier essai.
+- Et beaucoup d'argent pour enfin remplacer ce vieux PC qui souffre autant que son propriétaire. 😭😂
+
+À toi qui passes parfois des heures devant un écran pour comprendre pourquoi une simple ligne de code refuse de fonctionner, sache que je te souhaite beaucoup de patience, de courage et de réussite.
+
+Et si tu es développeur, j'espère que cette année tu trouveras enfin cette accolade oubliée, cette virgule manquante et ce point-virgule qui te font perdre trois heures de sommeil. 😂
+
+Si tu es en cybersécurité, que personne ne pirate ta paix intérieure. Si tu es en intelligence artificielle, que tes propres neurones ne finissent pas par demander une mise à jour. Et si tu es administrateur de bases de données, que tes sauvegardes soient toujours restaurables ! 🤣
+
+Mais au-delà de nos ordinateurs, de nos langages, de nos frameworks et de nos technologies, je te souhaite surtout une vie remplie d'amour sincère, de belles rencontres, de sérénité et de personnes qui apprécient ta présence autant que tes compétences.
+
+N'oublie jamais que tu es bien plus qu'un diplôme, qu'un code ou qu'un CV. Tu es une personne avec un cœur, des rêves et une belle histoire à construire.
+
+**Que cette nouvelle année soit ton année de réussite, de croissance, de belles opportunités et de grandes victoires !**
+
+Que ton seul écran bleu soit celui de ton fond d'écran, que ton seul problème soit de choisir entre plusieurs offres d'emploi et que ton seul bug soit de tomber amoureux du succès. 😂❤️
+
+Prends soin de toi, continue d'apprendre, de créer, d'innover et surtout de croire en toi.
+
+**BONNE ANNÉE, FUTUR GÉNIE DE L'INFORMATIQUE !** 💻🚀❤️
+
+May your code compile, your servers stay alive and your dreams never go offline! 😂✨`;
+
 /** Signature discrète en bas à droite de la carte */
 const SIGNATURE = 'De la part de Saki ♥ 2027';
 
@@ -85,7 +134,8 @@ const TIMING = {
   envelopeOpenAnim: 1150,   // durée du basculement du rabat
   handoff: 550,             // transition enveloppe -> carte
   closeDelay: 450,          // transition carte -> enveloppe refermée
-  charDelay: 14,            // vitesse de frappe (lisible sur téléphone, ~33 s)
+  charDelay: 14,            // vitesse de frappe lettre d'origine (lisible, ~40 s)
+  itCharDelay: 9,           // vitesse lettre info (plus longue : ~50 s au lieu de ~95 s)
   newlinePause: 130,        // petite pause à chaque retour à la ligne
   punctuationPause: 60,     // petite pause après , . ! ? ♥
   confettiDuration: 3800    // durée des confettis
@@ -512,13 +562,16 @@ function parseFormattedMessage(raw) {
 let MESSAGE_TOKENS = parseFormattedMessage(LOVE_MESSAGE);
 
 /**
- * Construit le message complet : si un prénom est connu, on ajoute une ligne
- * d'accroche en haut de la lettre « ✨ Pour toi, Prénom ✨ ».
+ * Construit le message complet selon le choix Oui / Non :
+ *  - itChoice = false -> LOVE_MESSAGE (lettre d'origine)
+ *  - itChoice = true  -> IT_MESSAGE (lettre spéciale informatique)
+ * Dans les deux cas, on ajoute en haut une ligne « ✨ Pour toi, Prénom ✨ ».
  */
-function buildMessageTokens(name) {
+function buildMessageTokens(name, itChoice = false) {
   const clean = String(name || '').trim();
   const intro = clean ? `✨ Pour toi, **${clean}** ✨\n\n` : '';
-  return parseFormattedMessage(intro + LOVE_MESSAGE);
+  const body = itChoice ? IT_MESSAGE : LOVE_MESSAGE;
+  return parseFormattedMessage(intro + body);
 }
 
 function resetTypewriter() {
@@ -547,27 +600,29 @@ function startTypewriter() {
     }
 
     const token = MESSAGE_TOKENS[i++];
-    // Si on change de état gras, on crée un nouveau conteneur (<strong> ou <p>)
+    // Si on change d'état gras, on crée un nouveau conteneur (<strong> ou div)
     if (token.bold !== currentBold) {
       currentBold = token.bold;
-      activeContainer = token.bold ? document.createElement('strong') : typeText;
-      if (token.bold) typeText.appendChild(activeContainer);
+      activeContainer = token.bold ? document.createElement('strong') : document.createElement('span');
+      typeText.appendChild(activeContainer);
+      activeContainer.appendChild(caret); // curseur placé une fois dans ce conteneur
       activeTextNode = null;
     }
-    // On ajoute la lettre au nœud de texte courant (ou on en crée un nouveau)
+    // On ajoute la lettre au nœud de texte juste AVANT le curseur :
+    // inutile de déplacer le curseur à chaque lettre (très léger sur téléphone).
     if (!activeTextNode) {
       activeTextNode = document.createTextNode('');
-      activeContainer.appendChild(activeTextNode);
+      activeContainer.insertBefore(activeTextNode, caret);
     }
     activeTextNode.nodeValue += token.ch;
 
-    // Le curseur suit toujours la dernière lettre
-    activeContainer.appendChild(caret);
-    // Défilement automatique invisible vers le bas pour suivre la frappe
-    typeScroll.scrollTop = typeScroll.scrollHeight;
+    // Défilement automatique invisible : mis à jour par petits paquets (plus fluide)
+    if (i % 5 === 0 || token.ch === '\n' || i === MESSAGE_TOKENS.length) {
+      typeScroll.scrollTop = typeScroll.scrollHeight;
+    }
 
     // Vitesse : un peu plus lente après un retour à la ligne ou une ponctuation
-    let wait = TIMING.charDelay;
+    let wait = isIT ? TIMING.itCharDelay : TIMING.charDelay;
     if (token.ch === '\n') wait += TIMING.newlinePause;
     else if (/[.,!?;:♥❤]/.test(token.ch)) wait += TIMING.punctuationPause;
     typeTimer = setTimeout(step, wait);
@@ -603,16 +658,25 @@ let closeAnimTimer = null;
 let lastFrame = t0;
 
 /* -------------------------------------------------------------------------
-   PRÉNOM DU DESTINATAIRE
-   - Soit présent dans l'URL (?prenom=Awa) -> pas de fenêtre, carte directe.
-   - Soit demandé à l'écran -> après validation, on va DIRECTEMENT à
-     l'enveloppe portant son prénom, puis à la lettre qui le mentionne.
+   PRÉNOM + CHOIX DE LA LETTRE (INFORMATIQUE OU ORIGINALE)
+   - Lien normal : fenêtre avec le prénom, puis juste en dessous
+     « Tu es informaticien(ne) ? » -> boutons « Non » et « Oui 💻 ».
+       • Non -> lettre d'origine (LOVE_MESSAGE)
+       • Oui -> lettre informatique (IT_MESSAGE)
+   - Lien pré-ciblé possible :
+       • ?prenom=Awa&info=oui  -> direct enveloppe + lettre info, sans question
+       • ?prenom=Awa&info=non  -> direct enveloppe + lettre d'origine, sans question
+       • ?prenom=Awa seul      -> prénom déjà rempli, il ne reste qu'à répondre Oui/Non
    ------------------------------------------------------------------------- */
 let personName = '';          // prénom validé du visiteur (obligatoire à l'écran)
+let isIT = false;             // true si la personne a choisi la lettre informatique
 let visitNotified = false;    // true dès que la notification de visite est partie
 const nameModal = document.getElementById('nameModal');
 const nameForm = document.getElementById('nameForm');
 const nameInput = document.getElementById('nameInput');
+const chooseNoBtn = document.getElementById('chooseNoBtn');
+const chooseYesBtn = document.getElementById('chooseYesBtn');
+const nameError = document.getElementById('nameError');
 const personLine = document.getElementById('personLine');
 const envLetterName = document.getElementById('envLetterName');
 
@@ -623,10 +687,11 @@ function cleanFirstName(raw) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** Applique le prénom partout : enveloppe, carte, lettre et titre de l'onglet. */
-function applyPersonName(name) {
+/** Applique le prénom et le choix de lettre partout (enveloppe, carte, texte, URL). */
+function applyPersonName(name, itChoice = false) {
   personName = cleanFirstName(name);
-  MESSAGE_TOKENS = buildMessageTokens(personName);
+  isIT = !!itChoice;
+  MESSAGE_TOKENS = buildMessageTokens(personName, isIT);
 
   if (personName) {
     envLetterName.textContent = `Pour ${personName}`;
@@ -640,60 +705,102 @@ function applyPersonName(name) {
     document.title = 'Happy New Year 2027 — de la part de Saki ✨';
   }
 
-  // Met à jour l'URL sans recharger : un rafraîchissement garde le prénom
+  // Met à jour l'URL sans recharger : un rafraîchissement garde le prénom ET la lettre
   try {
     const url = new URL(window.location.href);
-    if (personName) url.searchParams.set('prenom', personName);
-    else url.searchParams.delete('prenom');
+    if (personName) {
+      url.searchParams.set('prenom', personName);
+      url.searchParams.set('info', isIT ? 'oui' : 'non');
+    } else {
+      url.searchParams.delete('prenom');
+      url.searchParams.delete('info');
+    }
     history.replaceState(null, '', url.toString());
   } catch (_) {}
 
-  // Envoie la notification push en indiquant QUI a ouvert la carte
-  notifyVisit(personName);
+  // Envoie la notification push en indiquant QUI a ouvert et QUELLE lettre
+  notifyVisit(personName, isIT);
 }
 
-/** Ferme la fenêtre de prénom et lance l'expérience (enveloppe tout de suite). */
-function startExperience(rawName) {
-  applyPersonName(rawName);
+/** Ferme la fenêtre et lance l'expérience (enveloppe directe, ouverture au clic). */
+function startExperience(rawName, itChoice = false) {
+  applyPersonName(rawName, itChoice);
   nameModal.classList.remove('visible');
   nameModal.setAttribute('aria-hidden', 'true');
   nameModal.inert = true; // empêche le focus clavier sur la fenêtre cachée
 
-  // « et ça va directement sur la lettre » : on passe directement à l'enveloppe
-  // (pas d'attente du compte à rebours). Elle ne s'ouvre toujours qu'au clic.
+  // On va directement à l'enveloppe (pas d'attente du compte à rebours),
+  // mais elle ne s'ouvre toujours QUE lorsque la personne clique dessus.
   state = 'ENVELOPE';
   dotCanvas.classList.add('faded');
   setTimeout(() => { dots.active = false; }, TIMING.dotFade + 100);
   showEnvelope();
 }
 
+/** Vérifie le prénom ; si vide, affiche le joli message d'erreur + secousse. */
+function validateNameInput() {
+  const clean = cleanFirstName(nameInput.value);
+  if (!clean) {
+    nameError.hidden = false;
+    nameInput.classList.add('invalid', 'shake');
+    try { nameInput.focus({ preventScroll: true }); } catch (_) {}
+    setTimeout(() => nameInput.classList.remove('shake'), 450);
+    return '';
+  }
+  nameError.hidden = true;
+  nameInput.classList.remove('invalid');
+  return clean;
+}
+
+// Clic sur « Non » -> lettre d'origine ; clic sur « Oui 💻 » -> lettre info
+chooseNoBtn.addEventListener('click', () => {
+  const clean = validateNameInput();
+  if (clean) startExperience(clean, false);
+});
+chooseYesBtn.addEventListener('click', () => {
+  const clean = validateNameInput();
+  if (clean) startExperience(clean, true);
+});
+
+// Touche Entrée dans le champ prénom : on passe au choix Oui / Non sans deviner
 nameForm.addEventListener('submit', e => {
   e.preventDefault();
-  const clean = cleanFirstName(nameInput.value);
-  // Le prénom est obligatoire : on refuse un champ vide ou rempli d'espaces
-  if (!clean) {
-    nameInput.setCustomValidity('Entre ton prénom pour découvrir ta carte 💕');
-    nameInput.reportValidity();
-    return;
+  const clean = validateNameInput();
+  if (clean) {
+    try { chooseNoBtn.focus({ preventScroll: true }); } catch (_) {}
   }
-  nameInput.setCustomValidity('');
-  startExperience(clean);
 });
-nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+nameInput.addEventListener('input', () => {
+  nameError.hidden = true;
+  nameInput.classList.remove('invalid');
+});
 nameModal.inert = true; // au départ masquée pour le clavier
 
-// Lecture éventuelle d'un prénom déjà présent dans le lien partagé
-const prenomFromUrl = cleanFirstName(new URLSearchParams(window.location.search).get('prenom'));
-if (prenomFromUrl) {
-  startExperience(prenomFromUrl);
-} else {
-  // Sinon on affiche la demande de prénom par-dessus la pluie 2027♥
+/** Affiche la fenêtre de questions par-dessus la pluie 2027♥. */
+function showNameModal() {
   state = 'NAME';
   dots.active = false;
+  dotCanvas.classList.add('faded');
   nameModal.inert = false;
   nameModal.classList.add('visible');
   nameModal.setAttribute('aria-hidden', 'false');
   setTimeout(() => { try { nameInput.focus({ preventScroll: true }); } catch (_) {} }, 600);
+}
+
+// Lecture des paramètres du lien partagé (?prenom=... et &info=oui/non)
+const urlParams = new URLSearchParams(window.location.search);
+const prenomFromUrl = cleanFirstName(urlParams.get('prenom'));
+const infoParam = (urlParams.get('info') || '').trim().toLowerCase();
+const infoFromUrl = ['oui', 'o', 'yes', '1', 'true'].includes(infoParam) ? true
+                  : ['non', 'n', 'no', '0', 'false'].includes(infoParam) ? false
+                  : null;
+
+if (prenomFromUrl && infoFromUrl !== null) {
+  // Lien complet (?prenom=Awa&info=oui) : aucune question, enveloppe directe
+  startExperience(prenomFromUrl, infoFromUrl);
+} else {
+  if (prenomFromUrl) nameInput.value = prenomFromUrl; // prénom déjà rempli si fourni
+  showNameModal();
 }
 
 /** Affiche l'enveloppe fermée et ATTEND le clic (aucune ouverture automatique). */
@@ -771,7 +878,7 @@ closeEnvelopeBtn.addEventListener('click', closeEnvelope);
  * ouverture de page, avec le prénom de la personne si elle l'a donné).
  * Requête « simple » (Content-Type text/plain) : pas de pré-requête CORS.
  */
-function notifyVisit(name = '') {
+function notifyVisit(name = '', itChoice = null) {
   if (visitNotified) return; // évite de spammer votre téléphone
   if (!NOTIFICATION_SERVER || !NOTIFICATION_TOPIC) return;
   visitNotified = true;
@@ -780,10 +887,17 @@ function notifyVisit(name = '') {
     dateStyle: 'short', timeStyle: 'short'
   });
   const who = cleanFirstName(name);
-  const title = who ? `Visite de ${who} 💌` : 'Nouvelle visite - Carte 2027';
-  const message = who
-    ? `🎉 ${who} vient d'ouvrir votre carte de vœux 2027 ! (${date})`
-    : `🎉 Quelqu'un (sans prénom) vient d'ouvrir votre carte de vœux 2027 ! (${date})`;
+  const icon = itChoice === true ? '💻' : '💌';
+  const title = who ? `Visite de ${who} ${icon}` : 'Nouvelle visite - Carte 2027';
+  let message;
+  if (who && itChoice !== null) {
+    const which = itChoice ? 'INFORMATIQUE 💻' : 'CLASSIQUE ✨ (d\'origine)';
+    message = `🎉 ${who} a ouvert votre carte 2027 et a choisi la lettre ${which} ! (${date})`;
+  } else if (who) {
+    message = `🎉 ${who} est venu(e) sur votre carte 2027 ! (${date})`;
+  } else {
+    message = `🎉 Quelqu'un a ouvert votre carte 2027 (parti(e) sans répondre) ! (${date})`;
+  }
 
   const url = `${NOTIFICATION_SERVER}/${encodeURIComponent(NOTIFICATION_TOPIC)}`
     + `?title=${encodeURIComponent(title)}`
@@ -801,7 +915,7 @@ function notifyVisit(name = '') {
 }
 
 // Si le visiteur quitte la page sans répondre à la question, on notifie quand même
-window.addEventListener('pagehide', () => notifyVisit(personName));
+window.addEventListener('pagehide', () => notifyVisit(personName, state === 'NAME' ? null : isIT));
 
 /* Boucle d'animation principale : tourne en permanence pour la pluie Matrix */
 function loop(now) {

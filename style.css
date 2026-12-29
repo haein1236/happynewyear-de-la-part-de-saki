@@ -609,6 +609,8 @@ canvas {
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;                /* si l'écran est très bas (paysage), on peut faire défiler */
+  max-height: 100dvh;
   background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(8px);
   opacity: 0;
@@ -642,15 +644,44 @@ canvas {
   line-height: 1.1;
 }
 .name-subtitle {
-  margin: 10px 0 20px;
+  margin: 8px 0 20px;
   font-size: 14px;
   color: #7a5a68;
   line-height: 1.45;
 }
-#nameForm { display: flex; flex-direction: column; gap: 12px; }
+/* Formulaire propre en 2 étapes numérotées */
+#nameForm { display: flex; flex-direction: column; gap: 14px; }
+.name-step { display: flex; flex-direction: column; gap: 10px; }
+/* L'étape 2 est juste sous le prénom, séparée par un pointillé rose délicat */
+.it-step {
+  padding-top: 14px;
+  border-top: 1.5px dashed rgba(255, 102, 178, 0.4);
+}
+.step-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #5a263d;
+}
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(120deg, var(--red), var(--pink));
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex: none;
+}
 #nameInput {
   width: 100%;
-  padding: 13px 16px;
+  padding: 12px 16px;
   border: 1.5px solid #ff99cc;
   border-radius: 14px;
   background: #ffffff;
@@ -666,21 +697,56 @@ canvas {
   border-color: var(--red);
   box-shadow: 0 0 0 4px rgba(255, 77, 166, 0.18);
 }
-#nameSubmitBtn {
-  padding: 13px 18px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(120deg, var(--red), var(--pink));
-  color: #ffffff;
+#nameInput.invalid { border-color: var(--red); background: #fff5f8; }
+
+/* Deux boutons côte à côte : Non -> lettre d'origine, Oui -> lettre info */
+.choice-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.choice-btn {
+  padding: 12px 14px;
+  border-radius: 14px;
   font-family: var(--script);
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
-#nameSubmitBtn:hover { filter: brightness(1.07); transform: translateY(-2px); }
-#nameSubmitBtn:active { transform: translateY(0); }
+.choice-no {
+  border: 1.5px solid #ff99cc;
+  background: #ffffff;
+  color: #b83270;
+  box-shadow: 0 6px 16px rgba(184, 50, 112, 0.08);
+}
+.choice-yes {
+  border: none;
+  background: linear-gradient(120deg, var(--red), var(--pink));
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(225, 29, 72, 0.28);
+}
+.choice-btn:hover { filter: brightness(1.04); transform: translateY(-2px); }
+.choice-btn:active { transform: translateY(0); }
+.choice-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+/* Petit message d'erreur doux + secousse si on oublie le prénom */
+.name-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #ffe4ef;
+  color: #c2185b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.shake { animation: inputShake 0.4s ease; }
+@keyframes inputShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;
@@ -764,6 +830,18 @@ canvas {
 
 /* Écrans bas (téléphone en paysage) : on compacte les hauteurs */
 @media (max-height: 560px) {
+  /* La fenêtre prénom + question info reste entièrement visible */
+  .name-modal { place-items: start center; padding: 12px; }
+  .name-card { margin: auto 0; padding: 16px 20px 14px; }
+  .name-emoji { font-size: 28px; margin-bottom: 4px; }
+  .name-card h2 { font-size: 26px; }
+  .name-subtitle { margin: 4px 0 10px; font-size: 13px; }
+  #nameForm { gap: 8px; }
+  .name-step { gap: 6px; }
+  .it-step { padding-top: 8px; }
+  #nameInput { padding: 8px 12px; }
+  .choice-btn { padding: 8px 12px; font-size: 19px; }
+
   .cards { height: calc(100dvh - 76px); }
   .card-back { flex-basis: clamp(80px, 22dvh, 120px); margin-bottom: -12px; }
   .back-media { height: calc(100% - 26px); }

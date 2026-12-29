@@ -37,21 +37,38 @@
 <body>
 
   <!-- =====================================================================
-       ÉTAPE 0 : DEMANDE DU PRÉNOM
-       Affichée dès l'ouverture du lien (sauf si ?prenom=... est déjà dans l'URL).
-       Le prénom est ensuite écrit sur l'enveloppe et dans le message.
+       ÉTAPE 0 : PRÉNOM + QUESTION « TU ES INFORMATICIEN(NE) ? »
+       1) La personne écrit son prénom (obligatoire).
+       2) Juste en dessous, elle répond Non (lettre d'origine) ou Oui (lettre info).
+       Les deux boutons mènent DIRECTEMENT à l'enveloppe portant son prénom.
        ===================================================================== -->
   <div id="nameModal" class="name-modal" role="dialog" aria-modal="true"
        aria-labelledby="nameModalTitle" aria-hidden="true">
     <div class="name-card">
       <div class="name-emoji" aria-hidden="true">💌</div>
       <h2 id="nameModalTitle">Une carte rien que pour toi</h2>
-      <p class="name-subtitle">Dis-moi ton prénom avant d'ouvrir l'enveloppe ✨</p>
-      <form id="nameForm" autocomplete="off">
-        <label class="sr-only" for="nameInput">Ton prénom</label>
-        <input id="nameInput" name="prenom" type="text" maxlength="24"
-               placeholder="Ton prénom…" autocomplete="given-name" required />
-        <button id="nameSubmitBtn" type="submit">Voir ma carte ♥</button>
+      <p class="name-subtitle">Deux petites questions avant ta surprise ✨</p>
+      <form id="nameForm" autocomplete="off" novalidate>
+        <!-- 1) Le prénom -->
+        <div class="name-step">
+          <label class="step-label" for="nameInput"><span class="step-num">1</span> Ton prénom</label>
+          <input id="nameInput" name="prenom" type="text" maxlength="24"
+                 placeholder="Écris ton prénom…" autocomplete="given-name" required />
+        </div>
+
+        <!-- 2) La condition juste en dessous -->
+        <div class="name-step it-step">
+          <p class="step-label" id="itQuestion"><span class="step-num">2</span> Tu es informaticien(ne) ? 💻</p>
+          <div class="choice-row" role="group" aria-labelledby="itQuestion">
+            <button id="chooseNoBtn" class="choice-btn choice-no" type="button">Non</button>
+            <button id="chooseYesBtn" class="choice-btn choice-yes" type="button">Oui 💻</button>
+          </div>
+        </div>
+
+        <!-- Message affiché uniquement si la personne oublie son prénom -->
+        <p id="nameError" class="name-error" role="alert" hidden>
+          Entre ton prénom d'abord pour que la carte soit à ton nom 💕
+        </p>
       </form>
     </div>
   </div>
